@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주간 매매일지 📊</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f7f9fc;
+            --bg-tertiary: #eef2f7;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-color: #e5e7eb;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 헤더 영역 */
+        .header {
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 24px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px;
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            box-shadow: var(--shadow-md);
+        }
+
+        /* 주차 네비게이션 */
+        .week-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .week-display {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 220px;
+            text-align: center;
+        }
+
+        .week-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+
+        .week-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--text-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* 통계 카드 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-sm);
+            border-color: var(--text-tertiary);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-value.positive {
+            color: var(--accent-red);
+        }
+
+        .stat-value.negative {
+            color: var(--accent-blue);
+        }
+
+        /* 메인 컨텐츠 */
+        .main-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 32px;
+            flex: 1;
+        }
+
+        .table-container {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        /* 테이블 스타일 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        thead {
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        th {
+            padding: 16px 12px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        th:first-child {
+            width: 160px;
+            background: var(--bg-primary);
+            position: sticky;
+            left: 0;
+            z-index: 20;
+        }
+
+        th .date-sub {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+            text-transform: none;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        td {
+            padding: 0;
+            border-right: 1px solid var(--border-color);
+            vertical-align: top;
+        }
+
+        td:first-child {
+            background: var(--bg-primary);
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+            padding: 12px;
+            border-right: 2px solid var(--border-color);
+        }
+
+        .cell-content {
+            padding: 12px;
+            min-height: 60px;
+            outline: none;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            transition: all 0.15s;
+        }
+
+        .cell-content:hover {
+            background: rgba(59, 130, 246, 0.03);
+        }
+
+        .cell-content:focus {
+            background: rgba(59, 130, 246, 0.05);
+            box-shadow: inset 0 0 0 2px var(--accent-blue);
+        }
+
+        .cell-content:empty:before {
+            content: attr(data-placeholder);
+            color: var(--text-tertiary);
+            font-style: italic;
+        }
+
+        /* 이미지 업로드 영역 */
+        .image-upload-cell {
+            padding: 12px;
+            min-height: 120px;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            min-height: 100px;
+        }
+
+        .image-preview {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            display: none;
+        }
+
+        .image-preview.show {
+            display: block;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--bg-secondary);
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .upload-area.dragging {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            color: var(--text-tertiary);
+        }
+
+        .upload-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .upload-hint {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-small {
+            padding: 4px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-change {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .btn-change:hover {
+            background: var(--bg-secondary);
+        }
+
+        .btn-delete {
+            background: var(--accent-red);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* 섹션별 스타일 */
+        .section-event td:first-child {
+            color: var(--accent-purple);
+        }
+
+        .section-forecast {
+            background: rgba(245, 158, 11, 0.03);
+        }
+
+        .section-forecast td:first-child {
+            color: var(--accent-yellow);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .section-forecast .cell-content {
+            min-height: 100px;
+        }
+
+        .section-ticker {
+            background: rgba(0, 0, 0, 0.01);
+        }
+
+        .section-ticker td:first-child {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .section-strategy {
+            background: rgba(245, 158, 11, 0.03);
+        }
+
+        .section-strategy td:first-child {
+            color: var(--accent-yellow);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .section-strategy .cell-content {
+            min-height: 100px;
+        }
+
+        .section-actual {
+            background: rgba(59, 130, 246, 0.03);
+        }
+
+        .section-actual td:first-child {
+            color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .section-actual .cell-content {
+            min-height: 100px;
+        }
+
+        .section-result {
+            background: rgba(239, 68, 68, 0.03);
+        }
+
+        .section-result td:first-child {
+            color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .section-profit-image td:first-child {
+            color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .section-profit-image {
+            background: rgba(16, 185, 129, 0.03);
+        }
+
+        .section-reflection td:first-child {
+            color: var(--accent-green);
+        }
+
+        .section-reflection .cell-content {
+            min-height: 100px;
+        }
+
+        /* 푸터 액션 */
+        .footer-actions {
+            margin-top: 24px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        /* 자동 저장 인디케이터 */
+        .save-indicator {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--text-primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .save-indicator.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .save-indicator.success {
+            background: var(--accent-green);
+        }
+
+        /* 스크롤바 스타일 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: var(--text-tertiary);
+            border-radius: 4px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        /* 반응형 */
+        @media (max-width: 1024px) {
+            .header {
+                padding: 20px 24px;
+            }
+
+            .main-content {
+                padding: 24px 16px;
+            }
+
+            th:first-child,
+            td:first-child {
+                width: 120px;
+            }
+
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                gap: 16px;
+                align-items: stretch;
+            }
+
+            .header-actions {
+                justify-content: space-between;
+            }
+
+            .week-nav {
+                justify-content: space-between;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header-title h1 {
+                font-size: 20px;
+            }
+
+            .btn {
+                font-size: 13px;
+                padding: 7px 12px;
+            }
+        }
+
+        /* 인쇄 스타일 */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .header-actions,
+            .footer-actions,
+            .save-indicator,
+            .upload-area,
+            .image-actions {
+                display: none;
+            }
+
+            .table-container {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            .cell-content:empty:before {
+                content: '';
+            }
+
+            .image-preview {
+                max-height: 300px;
+                object-fit: contain;
+            }
+        }
+
+        /* 애니메이션 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .table-container {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* 아이콘 스타일 */
+        .icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 헤더 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-top">
+                    <div class="header-title">
+                        <h1>📊 주간 매매일지</h1>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-icon" onclick="exportData()" title="데이터 내보내기">
+                            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                        </button>
+                        <button class="btn btn-icon" onclick="printJournal()" title="인쇄하기">
+                            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                            </svg>
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearWeek()">
+                            초기화
+                        </button>
+                    </div>
+                </div>
+
+                <div class="week-nav">
+                    <button class="week-btn" onclick="changeWeek(-1)">← 이전 주</button>
+                    <div class="week-display" id="weekDisplay"></div>
+                    <button class="week-btn" onclick="changeWeek(1)">다음 주 →</button>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-label">매매 횟수</div>
+                        <div class="stat-value" id="tradeCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">주간 손익</div>
+                        <div class="stat-value" id="weekProfit">입력 필요</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">승률</div>
+                        <div class="stat-value" id="winRate">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">완료율</div>
+                        <div class="stat-value" id="completionRate">0%</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="main-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>구분</th>
+                            <th>월요일<span class="date-sub" id="date-mon"></span></th>
+                            <th>화요일<span class="date-sub" id="date-tue"></span></th>
+                            <th>수요일<span class="date-sub" id="date-wed"></span></th>
+                            <th>목요일<span class="date-sub" id="date-thu"></span></th>
+                            <th>금요일<span class="date-sub" id="date-fri"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 이벤트 -->
+                        <tr class="section-event">
+                            <td>📅 이벤트</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="events" data-day="0" data-placeholder="주요 이벤트 입력"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="events" data-day="1" data-placeholder="주요 이벤트 입력"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="events" data-day="2" data-placeholder="주요 이벤트 입력"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="events" data-day="3" data-placeholder="주요 이벤트 입력"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="events" data-day="4" data-placeholder="주요 이벤트 입력"></div></td>
+                        </tr>
+
+                        <!-- 시장 예상 시나리오 -->
+                        <tr class="section-forecast">
+                            <td>🔮 시장 예상 시나리오</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="forecast" data-day="0" data-placeholder="시장 예상 시나리오"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="forecast" data-day="1" data-placeholder="시장 예상 시나리오"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="forecast" data-day="2" data-placeholder="시장 예상 시나리오"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="forecast" data-day="3" data-placeholder="시장 예상 시나리오"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="forecast" data-day="4" data-placeholder="시장 예상 시나리오"></div></td>
+                        </tr>
+
+                        <!-- 투자 종목 -->
+                        <tr class="section-ticker">
+                            <td>KODEX200</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex200" data-day="0" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex200" data-day="1" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex200" data-day="2" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex200" data-day="3" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex200" data-day="4" data-placeholder="포지션/계획"></div></td>
+                        </tr>
+                        <tr class="section-ticker">
+                            <td>KODEX 인버스</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex-inverse" data-day="0" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex-inverse" data-day="1" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex-inverse" data-day="2" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex-inverse" data-day="3" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kodex-inverse" data-day="4" data-placeholder="포지션/계획"></div></td>
+                        </tr>
+                        <tr class="section-ticker">
+                            <td>코스피150</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kospi150" data-day="0" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kospi150" data-day="1" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kospi150" data-day="2" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kospi150" data-day="3" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="kospi150" data-day="4" data-placeholder="포지션/계획"></div></td>
+                        </tr>
+                        <tr class="section-ticker">
+                            <td>TIGER S&P500</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-sp500" data-day="0" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-sp500" data-day="1" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-sp500" data-day="2" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-sp500" data-day="3" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-sp500" data-day="4" data-placeholder="포지션/계획"></div></td>
+                        </tr>
+                        <tr class="section-ticker">
+                            <td>TIGER 나스닥100</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-nasdaq100" data-day="0" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-nasdaq100" data-day="1" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-nasdaq100" data-day="2" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-nasdaq100" data-day="3" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="tiger-nasdaq100" data-day="4" data-placeholder="포지션/계획"></div></td>
+                        </tr>
+                        <tr class="section-ticker">
+                            <td>나스닥 인버스</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="nasdaq-inverse" data-day="0" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="nasdaq-inverse" data-day="1" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="nasdaq-inverse" data-day="2" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="nasdaq-inverse" data-day="3" data-placeholder="포지션/계획"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="nasdaq-inverse" data-day="4" data-placeholder="포지션/계획"></div></td>
+                        </tr>
+
+                        <!-- 시나리오에 따른 대응 -->
+                        <tr class="section-strategy">
+                            <td>📋 시나리오 대응</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="strategy" data-day="0" data-placeholder="대응 전략"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="strategy" data-day="1" data-placeholder="대응 전략"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="strategy" data-day="2" data-placeholder="대응 전략"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="strategy" data-day="3" data-placeholder="대응 전략"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="strategy" data-day="4" data-placeholder="대응 전략"></div></td>
+                        </tr>
+
+                        <!-- 실제 시장 상황 -->
+                        <tr class="section-actual">
+                            <td>📊 실제 시장 상황</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-market" data-day="0" data-placeholder="시장 상황"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-market" data-day="1" data-placeholder="시장 상황"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-market" data-day="2" data-placeholder="시장 상황"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-market" data-day="3" data-placeholder="시장 상황"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-market" data-day="4" data-placeholder="시장 상황"></div></td>
+                        </tr>
+
+                        <!-- 실제 대응 -->
+                        <tr class="section-actual">
+                            <td>⚡ 실제 대응</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-action" data-day="0" data-placeholder="실행한 대응"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-action" data-day="1" data-placeholder="실행한 대응"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-action" data-day="2" data-placeholder="실행한 대응"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-action" data-day="3" data-placeholder="실행한 대응"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="actual-action" data-day="4" data-placeholder="실행한 대응"></div></td>
+                        </tr>
+
+                        <!-- 결과 -->
+                        <tr class="section-result">
+                            <td>💰 결과</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="result" data-day="0" data-placeholder="손익 결과"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="result" data-day="1" data-placeholder="손익 결과"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="result" data-day="2" data-placeholder="손익 결과"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="result" data-day="3" data-placeholder="손익 결과"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="result" data-day="4" data-placeholder="손익 결과"></div></td>
+                        </tr>
+
+                        <!-- 수익률 이미지 (새로 추가) -->
+                        <tr class="section-profit-image">
+                            <td>📈 수익률 이미지</td>
+                            <td><div class="image-upload-cell" data-day="0"></div></td>
+                            <td><div class="image-upload-cell" data-day="1"></div></td>
+                            <td><div class="image-upload-cell" data-day="2"></div></td>
+                            <td><div class="image-upload-cell" data-day="3"></div></td>
+                            <td><div class="image-upload-cell" data-day="4"></div></td>
+                        </tr>
+
+                        <!-- 소감 -->
+                        <tr class="section-reflection">
+                            <td>💭 소감</td>
+                            <td><div class="cell-content" contenteditable="true" data-section="reflection" data-day="0" data-placeholder="오늘의 교훈"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="reflection" data-day="1" data-placeholder="오늘의 교훈"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="reflection" data-day="2" data-placeholder="오늘의 교훈"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="reflection" data-day="3" data-placeholder="오늘의 교훈"></div></td>
+                            <td><div class="cell-content" contenteditable="true" data-section="reflection" data-day="4" data-placeholder="오늘의 교훈"></div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- 저장 인디케이터 -->
+    <div class="save-indicator" id="saveIndicator">
+        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span>자동 저장됨</span>
+    </div>
+
+    <script>
+        let currentWeekStart = new Date();
+        let allData = {};
+        let autoSaveTimeout;
+
+        // 초기화
+        window.onload = function() {
+            loadData();
+            setCurrentWeek();
+            updateDisplay();
+            setupAutoSave();
+            initImageUpload();
+        };
+
+        function setCurrentWeek() {
+            const today = new Date();
+            const day = today.getDay();
+            const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+            currentWeekStart = new Date(today.setDate(diff));
+            currentWeekStart.setHours(0, 0, 0, 0);
+        }
+
+        function getWeekKey(date) {
+            return `${date.getFullYear()}-W${getWeekNumber(date)}`;
+        }
+
+        function getWeekNumber(date) {
+            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
+
+        function changeWeek(direction) {
+            currentWeekStart.setDate(currentWeekStart.getDate() + (direction * 7));
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const weekNum = getWeekNumber(currentWeekStart);
+            const year = currentWeekStart.getFullYear();
+            const month = currentWeekStart.getMonth() + 1;
+            
+            document.getElementById('weekDisplay').textContent = 
+                `${year}년 ${month}월 ${weekNum}주차`;
+
+            // 날짜 헤더 업데이트
+            const days = ['mon', 'tue', 'wed', 'thu', 'fri'];
+            days.forEach((day, index) => {
+                const date = new Date(currentWeekStart);
+                date.setDate(date.getDate() + index);
+                document.getElementById(`date-${day}`).textContent = 
+                    `${date.getMonth() + 1}월 ${date.getDate()}일`;
+            });
+
+            loadWeekData();
+            loadImages();
+            updateStats();
+        }
+
+        function loadWeekData() {
+            const weekKey = getWeekKey(currentWeekStart);
+            const weekData = allData[weekKey] || {};
+
+            document.querySelectorAll('.cell-content').forEach(cell => {
+                const section = cell.dataset.section;
+                const day = cell.dataset.day;
+                const key = `${section}-${day}`;
+                cell.textContent = weekData[key] || '';
+            });
+        }
+
+        function setupAutoSave() {
+            document.querySelectorAll('.cell-content').forEach(cell => {
+                cell.addEventListener('input', function() {
+                    clearTimeout(autoSaveTimeout);
+                    autoSaveTimeout = setTimeout(() => {
+                        saveData(true);
+                    }, 1500);
+                });
+            });
+        }
+
+        function saveData(isAutoSave = false) {
+            const weekKey = getWeekKey(currentWeekStart);
+            if (!allData[weekKey]) {
+                allData[weekKey] = {};
+            }
+
+            document.querySelectorAll('.cell-content').forEach(cell => {
+                const section = cell.dataset.section;
+                const day = cell.dataset.day;
+                const key = `${section}-${day}`;
+                allData[weekKey][key] = cell.textContent.trim();
+            });
+
+            localStorage.setItem('tradingJournalPremium', JSON.stringify(allData));
+            
+            if (isAutoSave) {
+                showSaveIndicator();
+            }
+            
+            updateStats();
+        }
+
+        function showSaveIndicator() {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show', 'success');
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('tradingJournalPremium');
+            if (saved) {
+                allData = JSON.parse(saved);
+            }
+        }
+
+        // 이미지 업로드 기능
+        function initImageUpload() {
+            document.querySelectorAll('.image-upload-cell').forEach(cell => {
+                const day = cell.dataset.day;
+                cell.innerHTML = `
+                    <div class="image-container">
+                        <img class="image-preview" id="preview-${day}" src="" alt="수익률 차트">
+                        <div class="upload-area" id="upload-area-${day}">
+                            <div class="upload-icon">📊</div>
+                            <div class="upload-text">클릭하거나 드래그하여 이미지 업로드</div>
+                            <div class="upload-hint">PNG, JPG, GIF (최대 5MB)</div>
+                        </div>
+                        <div class="image-actions" id="actions-${day}" style="display:none;">
+                            <button class="btn-small btn-change" onclick="changeImage(${day})">변경</button>
+                            <button class="btn-small btn-delete" onclick="deleteImage(${day})">삭제</button>
+                        </div>
+                    </div>
+                    <input type="file" class="file-input" id="file-input-${day}" accept="image/*" onchange="handleFileSelect(${day}, event)">
+                `;
+
+                // 클릭 이벤트
+                const uploadArea = document.getElementById(`upload-area-${day}`);
+                uploadArea.addEventListener('click', () => {
+                    document.getElementById(`file-input-${day}`).click();
+                });
+
+                // 드래그 앤 드롭
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragging');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragging');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragging');
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        handleFile(day, file);
+                    }
+                });
+            });
+        }
+
+        function handleFileSelect(day, event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(day, file);
+            }
+        }
+
+        function handleFile(day, file) {
+            if (file.size > 5 * 1024 * 1024) {
+                alert('파일 크기는 5MB 이하여야 합니다.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                saveImage(day, imageData);
+                displayImage(day, imageData);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveImage(day, imageData) {
+            const weekKey = getWeekKey(currentWeekStart);
+            if (!allData[weekKey]) {
+                allData[weekKey] = {};
+            }
+            allData[weekKey][`image-${day}`] = imageData;
+            localStorage.setItem('tradingJournalPremium', JSON.stringify(allData));
+            showSaveIndicator();
+        }
+
+        function loadImages() {
+            const weekKey = getWeekKey(currentWeekStart);
+            const weekData = allData[weekKey] || {};
+
+            for (let i = 0; i < 5; i++) {
+                const imageData = weekData[`image-${i}`];
+                if (imageData) {
+                    displayImage(i, imageData);
+                } else {
+                    hideImage(i);
+                }
+            }
+        }
+
+        function displayImage(day, imageData) {
+            const preview = document.getElementById(`preview-${day}`);
+            const uploadArea = document.getElementById(`upload-area-${day}`);
+            const actions = document.getElementById(`actions-${day}`);
+
+            preview.src = imageData;
+            preview.classList.add('show');
+            uploadArea.style.display = 'none';
+            actions.style.display = 'flex';
+        }
+
+        function hideImage(day) {
+            const preview = document.getElementById(`preview-${day}`);
+            const uploadArea = document.getElementById(`upload-area-${day}`);
+            const actions = document.getElementById(`actions-${day}`);
+
+            preview.classList.remove('show');
+            uploadArea.style.display = 'block';
+            actions.style.display = 'none';
+        }
+
+        function changeImage(day) {
+            document.getElementById(`file-input-${day}`).click();
+        }
+
+        function deleteImage(day) {
+            if (confirm('이미지를 삭제하시겠습니까?')) {
+                const weekKey = getWeekKey(currentWeekStart);
+                if (allData[weekKey]) {
+                    delete allData[weekKey][`image-${day}`];
+                    localStorage.setItem('tradingJournalPremium', JSON.stringify(allData));
+                }
+                hideImage(day);
+                showSaveIndicator();
+            }
+        }
+
+        function updateStats() {
+            const weekKey = getWeekKey(currentWeekStart);
+            const weekData = allData[weekKey] || {};
+            
+            let tradeCount = 0;
+            let profitDays = 0;
+            let totalCells = 0;
+            let filledCells = 0;
+            
+            for (let i = 0; i < 5; i++) {
+                const resultKey = `result-${i}`;
+                if (weekData[resultKey] && weekData[resultKey].trim() !== '') {
+                    tradeCount++;
+                    const result = weekData[resultKey].toLowerCase();
+                    if (result.includes('+') || result.includes('수익') || result.includes('익절')) {
+                        profitDays++;
+                    }
+                }
+            }
+
+            // 완료율 계산
+            document.querySelectorAll('.cell-content').forEach(cell => {
+                totalCells++;
+                const section = cell.dataset.section;
+                const day = cell.dataset.day;
+                const key = `${section}-${day}`;
+                if (weekData[key] && weekData[key].trim() !== '') {
+                    filledCells++;
+                }
+            });
+            
+            const winRate = tradeCount > 0 ? ((profitDays / tradeCount) * 100).toFixed(0) : 0;
+            const completionRate = totalCells > 0 ? ((filledCells / totalCells) * 100).toFixed(0) : 0;
+            
+            document.getElementById('tradeCount').textContent = tradeCount;
+            document.getElementById('winRate').textContent = winRate + '%';
+            document.getElementById('completionRate').textContent = completionRate + '%';
+        }
+
+        function clearWeek() {
+            if (confirm('이번 주 데이터를 모두 초기화하시겠습니까?')) {
+                const weekKey = getWeekKey(currentWeekStart);
+                delete allData[weekKey];
+                localStorage.setItem('tradingJournalPremium', JSON.stringify(allData));
+                updateDisplay();
+            }
+        }
+
+        function exportData() {
+            const weekKey = getWeekKey(currentWeekStart);
+            const weekData = allData[weekKey] || {};
+            
+            const dataStr = JSON.stringify(weekData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `매매일지_${weekKey}.json`;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+        }
+
+        function printJournal() {
+            window.print();
+        }
+
+        // 텍스트만 붙여넣기
+        document.addEventListener('paste', function(e) {
+            if (e.target.classList.contains('cell-content')) {
+                e.preventDefault();
+                const text = e.clipboardData.getData('text/plain');
+                document.execCommand('insertText', false, text);
+            }
+        });
+    </script>
+</body>
+</html>
